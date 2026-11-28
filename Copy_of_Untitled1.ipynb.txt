@@ -1,0 +1,2115 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "source": [
+        "import requests\n",
+        "from bs4 import BeautifulSoup\n",
+        "import pandas as pd\n",
+        "import json\n",
+        "import time"
+      ],
+      "metadata": {
+        "id": "zaiaZNshgb9m"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "url = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "response = requests.get(url)\n",
+        "\n",
+        "print(response.status_code)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "4gIovJuzgfGd",
+        "outputId": "b8b97c0d-7ae8-4962-ce6a-b3ac60a4e491"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "200\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "soup = BeautifulSoup(response.text, \"html.parser\")\n",
+        "\n",
+        "print(soup.title.text)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "8tJfE29zguo6",
+        "outputId": "b380778a-ea57-47ae-b1d1-e22daf2d97cd"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Static | Web Scraper Test Sites\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "first_product = soup.select_one(\".thumbnail\")\n",
+        "\n",
+        "print(first_product)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "NxlQrhXwg-kM",
+        "outputId": "d365b3d7-b311-43dd-8d83-aaafe4ef15e1"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "<div class=\"card thumbnail\" itemscope=\"\" itemtype=\"https://schema.org/Product\">\n",
+            "<div class=\"product-wrapper card-body\">\n",
+            "<img alt=\"item\" class=\"img-fluid card-img-top image img-responsive\" itemprop=\"image\" src=\"/images/test-sites/e-commerce/items/cart2.png\"/>\n",
+            "<div class=\"caption\">\n",
+            "<h4 class=\"price float-end card-title pull-right\" itemprop=\"offers\" itemscope=\"\" itemtype=\"https://schema.org/Offer\">\n",
+            "<span itemprop=\"price\">$416.99</span>\n",
+            "<meta content=\"USD\" itemprop=\"priceCurrency\"/>\n",
+            "</h4>\n",
+            "<h4>\n",
+            "<a class=\"title\" href=\"/test-sites/e-commerce/static/product/31\" itemprop=\"name\" title=\"Packard 255 G2\">\n",
+            "\t\t\t\t\t\tPackard 255 G2\n",
+            "\t\t\t\t\t</a>\n",
+            "</h4>\n",
+            "<p class=\"description card-text\" itemprop=\"description\">15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows 8.1</p>\n",
+            "</div>\n",
+            "<div class=\"ratings\" itemprop=\"aggregateRating\" itemscope=\"\" itemtype=\"https://schema.org/AggregateRating\">\n",
+            "<p class=\"review-count float-end\">\n",
+            "<span itemprop=\"reviewCount\">2</span> reviews\n",
+            "\t\t\t\t</p>\n",
+            "<p data-rating=\"2\">\n",
+            "<span class=\"ws-icon ws-icon-star\"></span>\n",
+            "<span class=\"ws-icon ws-icon-star\"></span>\n",
+            "</p>\n",
+            "</div>\n",
+            "</div>\n",
+            "</div>\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "product_name = first_product.select_one(\".title\").get_text(strip=True)\n",
+        "\n",
+        "print(product_name)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "BVLbdtVchVOI",
+        "outputId": "8bc41c9b-5bc3-49be-cc6f-ae6a77e1b876"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Packard 255 G2\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "product_price = first_product.select_one(\".price\").get_text(strip=True)\n",
+        "\n",
+        "print(product_price)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "--FNDgzUhhG2",
+        "outputId": "484f525c-d38c-4e99-8863-56474f2c46b9"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "$416.99\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "product_description = first_product.select_one(\".description\").get_text(strip=True)\n",
+        "\n",
+        "print(product_description)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "OEi9lZrYhm1E",
+        "outputId": "afd154c2-47ff-46aa-e896-f82c7f9fb2ec"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows 8.1\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "product_rating = first_product.select_one(\".ratings\").get_text(strip=True)\n",
+        "\n",
+        "print(product_rating)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Vav00DL9hsX0",
+        "outputId": "a163be1b-90d7-4e2f-da50-a6db375c6c9b"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "2reviews\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "products = soup.select(\".thumbnail\")\n",
+        "\n",
+        "print(\"Total products:\", len(products))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DHjhQ0I4h2_j",
+        "outputId": "a45c0904-fa9d-42af-d4bb-1b432c7877b4"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total products: 6\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "all_products = []\n",
+        "\n",
+        "for product in products:\n",
+        "\n",
+        "    name = product.select_one(\".title\").get_text(strip=True)\n",
+        "\n",
+        "    price = product.select_one(\".price\").get_text(strip=True)\n",
+        "\n",
+        "    description = product.select_one(\".description\").get_text(strip=True)\n",
+        "\n",
+        "    rating = product.select_one(\".ratings\").get_text(strip=True)\n",
+        "\n",
+        "    all_products.append({\n",
+        "        \"name\": name,\n",
+        "        \"price\": price,\n",
+        "        \"description\": description,\n",
+        "        \"rating\": rating\n",
+        "    })\n",
+        "\n",
+        "print(all_products[:3])"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "bBgPkS3aiCPE",
+        "outputId": "37bc24ba-81a8-494e-ed41-36bbfc4f8c6f"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "[{'name': 'Packard 255 G2', 'price': '$416.99', 'description': '15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows 8.1', 'rating': '2reviews'}, {'name': 'Aspire E1-510', 'price': '$306.99', 'description': '15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux', 'rating': '2reviews'}, {'name': 'ThinkPad T540p', 'price': '$1178.99', 'description': '15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit', 'rating': '2reviews'}]\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.DataFrame(all_products)\n",
+        "\n",
+        "df.head()"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 715
+        },
+        "id": "0WtuoMYKiofl",
+        "outputId": "87aad5e6-7787-4eda-f518-e8851e24bdbc"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "execute_result",
+          "data": {
+            "text/plain": [
+              "             name     price  \\\n",
+              "0  Packard 255 G2   $416.99   \n",
+              "1   Aspire E1-510   $306.99   \n",
+              "2  ThinkPad T540p  $1178.99   \n",
+              "3         ProBook   $739.99   \n",
+              "4   ThinkPad X240  $1311.99   \n",
+              "\n",
+              "                                         description     rating  \n",
+              "0  15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...   2reviews  \n",
+              "1    15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux   2reviews  \n",
+              "2   15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit   2reviews  \n",
+              "3    14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit   8reviews  \n",
+              "4  12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...  12reviews  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-f7d4f619-47ef-45e7-9f77-80a1a3987207\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>name</th>\n",
+              "      <th>price</th>\n",
+              "      <th>description</th>\n",
+              "      <th>rating</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Packard 255 G2</td>\n",
+              "      <td>$416.99</td>\n",
+              "      <td>15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Aspire E1-510</td>\n",
+              "      <td>$306.99</td>\n",
+              "      <td>15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>ThinkPad T540p</td>\n",
+              "      <td>$1178.99</td>\n",
+              "      <td>15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>ProBook</td>\n",
+              "      <td>$739.99</td>\n",
+              "      <td>14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>8reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>ThinkPad X240</td>\n",
+              "      <td>$1311.99</td>\n",
+              "      <td>12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...</td>\n",
+              "      <td>12reviews</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-f7d4f619-47ef-45e7-9f77-80a1a3987207')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-f7d4f619-47ef-45e7-9f77-80a1a3987207 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-f7d4f619-47ef-45e7-9f77-80a1a3987207');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "variable_name": "df",
+              "summary": "{\n  \"name\": \"df\",\n  \"rows\": 6,\n  \"fields\": [\n    {\n      \"column\": \"name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 6,\n        \"samples\": [\n          \"Packard 255 G2\",\n          \"Aspire E1-510\",\n          \"Aspire E1-572G\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"price\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 6,\n        \"samples\": [\n          \"$416.99\",\n          \"$306.99\",\n          \"$581.99\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"description\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 6,\n        \"samples\": [\n          \"15.6\\\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows 8.1\",\n          \"15.6\\\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux\",\n          \"15.6\\\", Core i5-4200U, 8GB, 1TB, Radeon R7 M265, Windows 8.1\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"rating\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"2reviews\",\n          \"8reviews\",\n          \"12reviews\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {},
+          "execution_count": 21
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df[\"price\"] = (\n",
+        "    df[\"price\"]\n",
+        "    .str.replace(\"$\", \"\", regex=False)\n",
+        "    .astype(float)\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "Wb7my4_ci87D"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df.to_csv(\n",
+        "    \"products.csv\",\n",
+        "    index=False,\n",
+        "    encoding=\"utf-8-sig\"\n",
+        ")\n",
+        "\n",
+        "df.to_json(\n",
+        "    \"products.json\",\n",
+        "    orient=\"records\",\n",
+        "    force_ascii=False,\n",
+        "    indent=4\n",
+        ")\n",
+        "\n",
+        "print(\"Files created successfully!\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "MHAdtSsOjFZj",
+        "outputId": "6163a28c-f211-4108-9962-faccf214abd6"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Files created successfully!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Total products:\", len(df))\n",
+        "\n",
+        "print(\"\\nColumn names:\")\n",
+        "print(df.columns.tolist())\n",
+        "\n",
+        "print(\"\\nFirst 5 products:\")\n",
+        "display(df.head())\n",
+        "\n",
+        "print(\"\\nMissing values:\")\n",
+        "print(df.isnull().sum())\n",
+        "\n",
+        "print(\"\\nDuplicate products:\")\n",
+        "print(df.duplicated(subset=[\"name\"]).sum())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 764
+        },
+        "id": "zRQkA_sOjZMO",
+        "outputId": "c4c0658a-4107-499e-e14c-6036de0234ad"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total products: 6\n",
+            "\n",
+            "Column names:\n",
+            "['name', 'price', 'description', 'rating']\n",
+            "\n",
+            "First 5 products:\n"
+          ]
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "             name    price                                        description  \\\n",
+              "0  Packard 255 G2   416.99  15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...   \n",
+              "1   Aspire E1-510   306.99    15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux   \n",
+              "2  ThinkPad T540p  1178.99   15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "3         ProBook   739.99    14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "4   ThinkPad X240  1311.99  12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...   \n",
+              "\n",
+              "      rating  \n",
+              "0   2reviews  \n",
+              "1   2reviews  \n",
+              "2   2reviews  \n",
+              "3   8reviews  \n",
+              "4  12reviews  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-f4d96380-f756-4285-b783-9bc87ff6c7d0\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>name</th>\n",
+              "      <th>price</th>\n",
+              "      <th>description</th>\n",
+              "      <th>rating</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Packard 255 G2</td>\n",
+              "      <td>416.99</td>\n",
+              "      <td>15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Aspire E1-510</td>\n",
+              "      <td>306.99</td>\n",
+              "      <td>15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>ThinkPad T540p</td>\n",
+              "      <td>1178.99</td>\n",
+              "      <td>15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>ProBook</td>\n",
+              "      <td>739.99</td>\n",
+              "      <td>14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>8reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>ThinkPad X240</td>\n",
+              "      <td>1311.99</td>\n",
+              "      <td>12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...</td>\n",
+              "      <td>12reviews</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-f4d96380-f756-4285-b783-9bc87ff6c7d0')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-f4d96380-f756-4285-b783-9bc87ff6c7d0 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-f4d96380-f756-4285-b783-9bc87ff6c7d0');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"print(df\",\n  \"rows\": 5,\n  \"fields\": [\n    {\n      \"column\": \"name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"Aspire E1-510\",\n          \"ThinkPad X240\",\n          \"ThinkPad T540p\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"price\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 446.85512193551057,\n        \"min\": 306.99,\n        \"max\": 1311.99,\n        \"num_unique_values\": 5,\n        \"samples\": [\n          306.99,\n          1311.99,\n          1178.99\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"description\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"15.6\\\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux\",\n          \"12.5\\\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro 64bit\",\n          \"15.6\\\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"rating\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"2reviews\",\n          \"8reviews\",\n          \"12reviews\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {}
+        },
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "\n",
+            "Missing values:\n",
+            "name           0\n",
+            "price          0\n",
+            "description    0\n",
+            "rating         0\n",
+            "dtype: int64\n",
+            "\n",
+            "Duplicate products:\n",
+            "0\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean = df.copy()\n",
+        "\n",
+        "df_clean[\"name\"] = df_clean[\"name\"].str.strip()\n",
+        "\n",
+        "df_clean[\"description\"] = (\n",
+        "    df_clean[\"description\"].str.strip()\n",
+        ")\n",
+        "\n",
+        "df_clean = df_clean.dropna(\n",
+        "    subset=[\"name\", \"price\"]\n",
+        ")\n",
+        "\n",
+        "df_clean = df_clean[\n",
+        "    (df_clean[\"name\"] != \"\") &\n",
+        "    (df_clean[\"price\"] > 0)\n",
+        "]\n",
+        "\n",
+        "df_clean = df_clean.drop_duplicates(\n",
+        "    subset=[\"name\", \"price\", \"description\"]\n",
+        ")\n",
+        "\n",
+        "df_clean = df_clean.reset_index(drop=True)\n",
+        "\n",
+        "print(\"Original records:\", len(df))\n",
+        "print(\"Clean records:\", len(df_clean))\n",
+        "\n",
+        "display(df_clean.head())"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 521
+        },
+        "id": "iKsyyeBJjcIZ",
+        "outputId": "29658983-4bb3-43df-ad6c-7395dba99a3a"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Original records: 6\n",
+            "Clean records: 6\n"
+          ]
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "             name    price                                        description  \\\n",
+              "0  Packard 255 G2   416.99  15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...   \n",
+              "1   Aspire E1-510   306.99    15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux   \n",
+              "2  ThinkPad T540p  1178.99   15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "3         ProBook   739.99    14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "4   ThinkPad X240  1311.99  12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...   \n",
+              "\n",
+              "      rating  \n",
+              "0   2reviews  \n",
+              "1   2reviews  \n",
+              "2   2reviews  \n",
+              "3   8reviews  \n",
+              "4  12reviews  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-c2e0e8a2-7371-4e97-9fa0-f5881d0ffbe4\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>name</th>\n",
+              "      <th>price</th>\n",
+              "      <th>description</th>\n",
+              "      <th>rating</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Packard 255 G2</td>\n",
+              "      <td>416.99</td>\n",
+              "      <td>15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Aspire E1-510</td>\n",
+              "      <td>306.99</td>\n",
+              "      <td>15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>ThinkPad T540p</td>\n",
+              "      <td>1178.99</td>\n",
+              "      <td>15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>ProBook</td>\n",
+              "      <td>739.99</td>\n",
+              "      <td>14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>8reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>ThinkPad X240</td>\n",
+              "      <td>1311.99</td>\n",
+              "      <td>12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...</td>\n",
+              "      <td>12reviews</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-c2e0e8a2-7371-4e97-9fa0-f5881d0ffbe4')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-c2e0e8a2-7371-4e97-9fa0-f5881d0ffbe4 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-c2e0e8a2-7371-4e97-9fa0-f5881d0ffbe4');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"display(df_clean\",\n  \"rows\": 5,\n  \"fields\": [\n    {\n      \"column\": \"name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"Aspire E1-510\",\n          \"ThinkPad X240\",\n          \"ThinkPad T540p\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"price\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 446.85512193551057,\n        \"min\": 306.99,\n        \"max\": 1311.99,\n        \"num_unique_values\": 5,\n        \"samples\": [\n          306.99,\n          1311.99,\n          1178.99\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"description\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"15.6\\\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux\",\n          \"12.5\\\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro 64bit\",\n          \"15.6\\\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"rating\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 3,\n        \"samples\": [\n          \"2reviews\",\n          \"8reviews\",\n          \"12reviews\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean.to_csv(\n",
+        "    \"products.csv\",\n",
+        "    index=False,\n",
+        "    encoding=\"utf-8-sig\"\n",
+        ")\n",
+        "\n",
+        "df_clean.to_json(\n",
+        "    \"products.json\",\n",
+        "    orient=\"records\",\n",
+        "    force_ascii=False,\n",
+        "    indent=4\n",
+        ")\n",
+        "\n",
+        "print(\"Clean CSV and JSON files saved!\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Zb1GfJKhjfZ3",
+        "outputId": "222c55a9-1875-41f2-8316-0af1fca0325a"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Clean CSV and JSON files saved!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "print(\"Products scraped:\", len(df_clean))\n",
+        "\n",
+        "print(\"CSV file size:\")\n",
+        "!ls -lh products.csv\n",
+        "\n",
+        "print(\"JSON file size:\")\n",
+        "!ls -lh products.json"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "xKl6NUxnjq8J",
+        "outputId": "7ba44824-d3d8-447d-e05e-193bb91cca15"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Products scraped: 6\n",
+            "CSV file size:\n",
+            "-rw-r--r-- 1 root root 540 Nov 28 09:48 products.csv\n",
+            "JSON file size:\n",
+            "-rw-r--r-- 1 root root 1.1K Nov 28 09:48 products.json\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "import pandas as pd\n",
+        "from bs4 import BeautifulSoup\n",
+        "from urllib.parse import urljoin\n",
+        "import time\n",
+        "\n",
+        "BASE_URL = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "headers = {\n",
+        "    \"User-Agent\": \"Mozilla/5.0\"\n",
+        "}\n",
+        "\n",
+        "all_products = []\n",
+        "\n",
+        "page_url = BASE_URL\n",
+        "page_number = 1\n",
+        "\n",
+        "while page_url:\n",
+        "\n",
+        "    print(f\"Scraping page {page_number}...\")\n",
+        "\n",
+        "    response = requests.get(\n",
+        "        page_url,\n",
+        "        headers=headers,\n",
+        "        timeout=20\n",
+        "    )\n",
+        "\n",
+        "    response.raise_for_status()\n",
+        "\n",
+        "    soup = BeautifulSoup(\n",
+        "        response.text,\n",
+        "        \"html.parser\"\n",
+        "    )\n",
+        "\n",
+        "    products = soup.select(\".thumbnail\")\n",
+        "\n",
+        "    for product in products:\n",
+        "\n",
+        "        name_element = product.select_one(\".title\")\n",
+        "        price_element = product.select_one(\".price\")\n",
+        "        description_element = product.select_one(\".description\")\n",
+        "        rating_element = product.select_one(\".ratings\")\n",
+        "\n",
+        "        if not name_element or not price_element:\n",
+        "            continue\n",
+        "\n",
+        "        name = name_element.get_text(strip=True)\n",
+        "        price = price_element.get_text(strip=True)\n",
+        "\n",
+        "        description = (\n",
+        "            description_element.get_text(strip=True)\n",
+        "            if description_element else \"\"\n",
+        "        )\n",
+        "\n",
+        "        rating = (\n",
+        "            rating_element.get_text(strip=True)\n",
+        "            if rating_element else \"\"\n",
+        "        )\n",
+        "\n",
+        "        all_products.append({\n",
+        "            \"name\": name,\n",
+        "            \"price\": price,\n",
+        "            \"description\": description,\n",
+        "            \"rating\": rating\n",
+        "        })\n",
+        "\n",
+        "    next_page = soup.select_one(\n",
+        "        \"li.page-item:last-child a\"\n",
+        "    )\n",
+        "\n",
+        "    if next_page and next_page.get(\"href\"):\n",
+        "\n",
+        "        next_url = urljoin(\n",
+        "            page_url,\n",
+        "            next_page[\"href\"]\n",
+        "        )\n",
+        "\n",
+        "        if next_url == page_url:\n",
+        "            page_url = None\n",
+        "        else:\n",
+        "            page_url = next_url\n",
+        "            page_number += 1\n",
+        "            time.sleep(1)\n",
+        "\n",
+        "    else:\n",
+        "        page_url = None\n",
+        "\n",
+        "print(\"Scraping completed!\")\n",
+        "print(\"Total pages:\", page_number)\n",
+        "print(\"Total products:\", len(all_products))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "omQEcuUkj4p_",
+        "outputId": "60d16e6c-3210-4d6b-f516-0ae832c9afe7"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Scraping page 1...\n",
+            "Scraping page 2...\n",
+            "Scraping page 3...\n",
+            "Scraping page 4...\n",
+            "Scraping page 5...\n",
+            "Scraping page 6...\n",
+            "Scraping page 7...\n",
+            "Scraping page 8...\n",
+            "Scraping page 9...\n",
+            "Scraping page 10...\n",
+            "Scraping page 11...\n",
+            "Scraping page 12...\n",
+            "Scraping page 13...\n",
+            "Scraping page 14...\n",
+            "Scraping page 15...\n",
+            "Scraping page 16...\n",
+            "Scraping page 17...\n",
+            "Scraping page 18...\n",
+            "Scraping page 19...\n",
+            "Scraping page 20...\n",
+            "Scraping completed!\n",
+            "Total pages: 20\n",
+            "Total products: 117\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import requests\n",
+        "import pandas as pd\n",
+        "from bs4 import BeautifulSoup\n",
+        "from urllib.parse import urljoin\n",
+        "import time"
+      ],
+      "metadata": {
+        "id": "waaYec1SkPCC"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "BASE_URL = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "all_products = []\n",
+        "\n",
+        "page_url = BASE_URL\n",
+        "page_number = 1"
+      ],
+      "metadata": {
+        "id": "_D89QeR1kQdc"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "BASE_URL = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "all_products = []\n",
+        "\n",
+        "page_url = BASE_URL\n",
+        "page_number = 1"
+      ],
+      "metadata": {
+        "id": "uem6YPtEkVek"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "response = requests.get(\n",
+        "    page_url,\n",
+        "    headers=headers,\n",
+        "    timeout=20\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "9fhJQNWfkcsJ"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "products = soup.select(\".thumbnail\")"
+      ],
+      "metadata": {
+        "id": "G10fb_gzkhWU"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "name_element = product.select_one(\".title\")"
+      ],
+      "metadata": {
+        "id": "yPF2lyGQkjuj"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "price_element = product.select_one(\".price\")"
+      ],
+      "metadata": {
+        "id": "rSMYlKUfkp81"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "next_page = soup.select_one(\n",
+        "    \"li.page-item:last-child a\"\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "n4hmkgLSkwVo"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "if next_url == page_url:\n",
+        "    page_url = None"
+      ],
+      "metadata": {
+        "id": "3ZlaVsPfkzBV"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "if not all_products:\n",
+        "    print(\"Warning: 'all_products' is empty. Please run the scraping cell (omQEcuUkj4p_) first to populate the data.\")\n",
+        "else:\n",
+        "    df = pd.DataFrame(all_products)\n",
+        "\n",
+        "    df[\"price\"] = (\n",
+        "        df[\"price\"]\n",
+        "        .str.replace(\"$\", \"\", regex=False)\n",
+        "        .astype(float)\n",
+        "    )\n",
+        "\n",
+        "    df_clean = df.drop_duplicates(\n",
+        "        subset=[\"name\", \"price\", \"description\"]\n",
+        "    )\n",
+        "\n",
+        "    df_clean = df_clean.reset_index(drop=True)\n",
+        "\n",
+        "    print(\"Total products:\", len(df_clean))\n",
+        "\n",
+        "    display(df_clean.head(10))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "lsSY8eo6k7Kn",
+        "outputId": "fb935a32-9db3-4f77-d58d-ee1404084937"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Warning: 'all_products' is empty. Please run the scraping cell (omQEcuUkj4p_) first to populate the data.\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean.to_csv(\n",
+        "    \"products.csv\",\n",
+        "    index=False,\n",
+        "    encoding=\"utf-8-sig\"\n",
+        ")\n",
+        "\n",
+        "df_clean.to_json(\n",
+        "    \"products.json\",\n",
+        "    orient=\"records\",\n",
+        "    force_ascii=False,\n",
+        "    indent=4\n",
+        ")\n",
+        "\n",
+        "print(\"All pages data saved successfully!\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "W1VGMzIKlFpK",
+        "outputId": "4b5c115b-a5df-43cb-acc3-b45e228eb3c8"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "All pages data saved successfully!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "import pandas as pd\n",
+        "from bs4 import BeautifulSoup\n",
+        "from urllib.parse import urljoin\n",
+        "import time\n",
+        "\n",
+        "BASE_URL = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "headers = {\n",
+        "    \"User-Agent\": \"Mozilla/5.0\"\n",
+        "}\n",
+        "\n",
+        "all_products = []\n",
+        "\n",
+        "page_url = BASE_URL\n",
+        "page_number = 1\n",
+        "\n",
+        "while page_url:\n",
+        "\n",
+        "    print(f\"Scraping page {page_number}...\")\n",
+        "\n",
+        "    response = requests.get(\n",
+        "        page_url,\n",
+        "        headers=headers,\n",
+        "        timeout=20\n",
+        "    )\n",
+        "\n",
+        "    response.raise_for_status()\n",
+        "\n",
+        "    soup = BeautifulSoup(\n",
+        "        response.text,\n",
+        "        \"html.parser\"\n",
+        "    )\n",
+        "\n",
+        "    products = soup.select(\".thumbnail\")\n",
+        "\n",
+        "    for product in products:\n",
+        "\n",
+        "        name_element = product.select_one(\".title\")\n",
+        "        price_element = product.select_one(\".price\")\n",
+        "        description_element = product.select_one(\".description\")\n",
+        "        rating_element = product.select_one(\".ratings\")\n",
+        "\n",
+        "        if not name_element or not price_element:\n",
+        "            continue\n",
+        "\n",
+        "        name = name_element.get_text(strip=True)\n",
+        "        price = price_element.get_text(strip=True)\n",
+        "\n",
+        "        description = (\n",
+        "            description_element.get_text(strip=True)\n",
+        "            if description_element else \"\"\n",
+        "        )\n",
+        "\n",
+        "        rating = (\n",
+        "            rating_element.get_text(strip=True)\n",
+        "            if rating_element else \"\"\n",
+        "        )\n",
+        "\n",
+        "        all_products.append({\n",
+        "            \"name\": name,\n",
+        "            \"price\": price,\n",
+        "            \"description\": description,\n",
+        "            \"rating\": rating\n",
+        "        })\n",
+        "\n",
+        "    next_page = soup.select_one(\n",
+        "        \"li.page-item:last-child a\"\n",
+        "    )\n",
+        "\n",
+        "    if next_page and next_page.get(\"href\"):\n",
+        "\n",
+        "        next_url = urljoin(\n",
+        "            page_url,\n",
+        "            next_page[\"href\"]\n",
+        "        )\n",
+        "\n",
+        "        if next_url == page_url:\n",
+        "            page_url = None\n",
+        "        else:\n",
+        "            page_url = next_url\n",
+        "            page_number += 1\n",
+        "            time.sleep(1)\n",
+        "\n",
+        "    else:\n",
+        "        page_url = None\n",
+        "\n",
+        "print(\"Scraping completed!\")\n",
+        "print(\"Total pages:\", page_number)\n",
+        "print(\"Total products:\", len(all_products))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "fCvs7b8qljTH",
+        "outputId": "5b30ddc8-f804-4846-ab0c-e67d2d62eb16"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Scraping page 1...\n",
+            "Scraping page 2...\n",
+            "Scraping page 3...\n",
+            "Scraping page 4...\n",
+            "Scraping page 5...\n",
+            "Scraping page 6...\n",
+            "Scraping page 7...\n",
+            "Scraping page 8...\n",
+            "Scraping page 9...\n",
+            "Scraping page 10...\n",
+            "Scraping page 11...\n",
+            "Scraping page 12...\n",
+            "Scraping page 13...\n",
+            "Scraping page 14...\n",
+            "Scraping page 15...\n",
+            "Scraping page 16...\n",
+            "Scraping page 17...\n",
+            "Scraping page 18...\n",
+            "Scraping page 19...\n",
+            "Scraping page 20...\n",
+            "Scraping completed!\n",
+            "Total pages: 20\n",
+            "Total products: 117\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "import requests\n",
+        "import pandas as pd\n",
+        "from bs4 import BeautifulSoup\n",
+        "from urllib.parse import urljoin\n",
+        "import time"
+      ],
+      "metadata": {
+        "id": "aEE9_3a-loRI"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "BASE_URL = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "all_products = []\n",
+        "\n",
+        "page_url = BASE_URL\n",
+        "page_number = 1"
+      ],
+      "metadata": {
+        "id": "obNeiSP5luFB"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "while page_url:\n",
+        "    print(f\"Scraping page {page_number}...\")\n",
+        "    response = requests.get(page_url, headers=headers, timeout=20)\n",
+        "    response.raise_for_status()\n",
+        "    soup = BeautifulSoup(response.text, \"html.parser\")\n",
+        "    products = soup.select(\".thumbnail\")\n",
+        "\n",
+        "    for product in products:\n",
+        "        name_element = product.select_one(\".title\")\n",
+        "        price_element = product.select_one(\".price\")\n",
+        "        description_element = product.select_one(\".description\")\n",
+        "        rating_element = product.select_one(\".ratings\")\n",
+        "\n",
+        "        if not name_element or not price_element:\n",
+        "            continue\n",
+        "\n",
+        "        name = name_element.get_text(strip=True)\n",
+        "        price = price_element.get_text(strip=True)\n",
+        "        description = description_element.get_text(strip=True) if description_element else \"\"\n",
+        "        rating = rating_element.get_text(strip=True) if rating_element else \"\"\n",
+        "\n",
+        "        all_products.append({\n",
+        "            \"name\": name,\n",
+        "            \"price\": price,\n",
+        "            \"description\": description,\n",
+        "            \"rating\": rating\n",
+        "        })\n",
+        "\n",
+        "    next_page = soup.select_one(\"li.page-item:last-child a\")\n",
+        "    if next_page and next_page.get(\"href\"):\n",
+        "        next_url = urljoin(page_url, next_page[\"href\"])\n",
+        "        if next_url == page_url:\n",
+        "            page_url = None\n",
+        "        else:\n",
+        "            page_url = next_url\n",
+        "            page_number += 1\n",
+        "            time.sleep(1)\n",
+        "    else:\n",
+        "        page_url = None\n",
+        "\n",
+        "print(\"Scraping completed!\")\n",
+        "print(\"Total pages:\", page_number)\n",
+        "print(\"Total products:\", len(all_products))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "gFA0rW6XlxS0",
+        "outputId": "753290ad-9f3f-4390-c8b2-aa7363ed25df"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Scraping page 1...\n",
+            "Scraping page 2...\n",
+            "Scraping page 3...\n",
+            "Scraping page 4...\n",
+            "Scraping page 5...\n",
+            "Scraping page 6...\n",
+            "Scraping page 7...\n",
+            "Scraping page 8...\n",
+            "Scraping page 9...\n",
+            "Scraping page 10...\n",
+            "Scraping page 11...\n",
+            "Scraping page 12...\n",
+            "Scraping page 13...\n",
+            "Scraping page 14...\n",
+            "Scraping page 15...\n",
+            "Scraping page 16...\n",
+            "Scraping page 17...\n",
+            "Scraping page 18...\n",
+            "Scraping page 19...\n",
+            "Scraping page 20...\n",
+            "Scraping completed!\n",
+            "Total pages: 20\n",
+            "Total products: 117\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "# Reset page_url to a valid URL since it was set to None after the scraper finished\n",
+        "page_url = \"https://webscraper.io/test-sites/e-commerce/static/computers/laptops\"\n",
+        "\n",
+        "response = requests.get(\n",
+        "    page_url,\n",
+        "    headers=headers,\n",
+        "    timeout=20\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "4Ltyb742l8VU"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "products = soup.select(\".thumbnail\")"
+      ],
+      "metadata": {
+        "id": "eXPmb4UumDHg"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "name_element = product.select_one(\".title\")"
+      ],
+      "metadata": {
+        "id": "WxH_Yi45mL5s"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "next_page = soup.select_one(\n",
+        "    \"li.page-item:last-child a\"\n",
+        ")"
+      ],
+      "metadata": {
+        "id": "fygahsY7mT48"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "if next_url == page_url:\n",
+        "    page_url = None"
+      ],
+      "metadata": {
+        "id": "EQcJQj3kmYWx"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df = pd.DataFrame(all_products)\n",
+        "\n",
+        "df[\"price\"] = (\n",
+        "    df[\"price\"]\n",
+        "    .str.replace(\"$\", \"\", regex=False)\n",
+        "    .astype(float)\n",
+        ")\n",
+        "\n",
+        "df_clean = df.drop_duplicates(\n",
+        "    subset=[\"name\", \"price\", \"description\"]\n",
+        ")\n",
+        "\n",
+        "df_clean = df_clean.reset_index(drop=True)\n",
+        "\n",
+        "print(\"Total products:\", len(df_clean))\n",
+        "\n",
+        "display(df_clean.head(10))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/",
+          "height": 956
+        },
+        "id": "wPdkuButmcMt",
+        "outputId": "401a5d1b-ed24-433d-9b73-3998bf19decb"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "Total products: 117\n"
+          ]
+        },
+        {
+          "output_type": "display_data",
+          "data": {
+            "text/plain": [
+              "             name    price                                        description  \\\n",
+              "0  Packard 255 G2   416.99  15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...   \n",
+              "1   Aspire E1-510   306.99    15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux   \n",
+              "2  ThinkPad T540p  1178.99   15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "3         ProBook   739.99    14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit   \n",
+              "4   ThinkPad X240  1311.99  12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...   \n",
+              "5  Aspire E1-572G   581.99  15.6\", Core i5-4200U, 8GB, 1TB, Radeon R7 M265...   \n",
+              "6   ThinkPad Yoga  1033.99  12.5\" Touch, Core i3-4010U, 4GB, 500GB + 16GB ...   \n",
+              "7        Pavilion   609.99      15.6\", Core i5-4200U, 6GB, 750GB, Windows 8.1   \n",
+              "8     Inspiron 15   745.99  Moon Silver, 15.6\", Core i7-4510U, 8GB, 1TB, R...   \n",
+              "9     Dell XPS 13  1281.99  13.3\" Touch, Core i5-4210U, 8GB, 128GB SSD, Wi...   \n",
+              "\n",
+              "      rating  \n",
+              "0   2reviews  \n",
+              "1   2reviews  \n",
+              "2   2reviews  \n",
+              "3   8reviews  \n",
+              "4  12reviews  \n",
+              "5   2reviews  \n",
+              "6  13reviews  \n",
+              "7   4reviews  \n",
+              "8  12reviews  \n",
+              "9   4reviews  "
+            ],
+            "text/html": [
+              "\n",
+              "  <div id=\"df-8d7ecc3a-40ea-4760-b09c-9cd9ee50f779\" class=\"colab-df-container\">\n",
+              "    <div>\n",
+              "<style scoped>\n",
+              "    .dataframe tbody tr th:only-of-type {\n",
+              "        vertical-align: middle;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe tbody tr th {\n",
+              "        vertical-align: top;\n",
+              "    }\n",
+              "\n",
+              "    .dataframe thead th {\n",
+              "        text-align: right;\n",
+              "    }\n",
+              "</style>\n",
+              "<table border=\"1\" class=\"dataframe\">\n",
+              "  <thead>\n",
+              "    <tr style=\"text-align: right;\">\n",
+              "      <th></th>\n",
+              "      <th>name</th>\n",
+              "      <th>price</th>\n",
+              "      <th>description</th>\n",
+              "      <th>rating</th>\n",
+              "    </tr>\n",
+              "  </thead>\n",
+              "  <tbody>\n",
+              "    <tr>\n",
+              "      <th>0</th>\n",
+              "      <td>Packard 255 G2</td>\n",
+              "      <td>416.99</td>\n",
+              "      <td>15.6\", AMD E2-3800 1.3GHz, 4GB, 500GB, Windows...</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>1</th>\n",
+              "      <td>Aspire E1-510</td>\n",
+              "      <td>306.99</td>\n",
+              "      <td>15.6\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>2</th>\n",
+              "      <td>ThinkPad T540p</td>\n",
+              "      <td>1178.99</td>\n",
+              "      <td>15.6\", Core i5-4200M, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>3</th>\n",
+              "      <td>ProBook</td>\n",
+              "      <td>739.99</td>\n",
+              "      <td>14\", Core i5 2.6GHz, 4GB, 500GB, Win7 Pro 64bit</td>\n",
+              "      <td>8reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>4</th>\n",
+              "      <td>ThinkPad X240</td>\n",
+              "      <td>1311.99</td>\n",
+              "      <td>12.5\", Core i5-4300U, 8GB, 240GB SSD, Win7 Pro...</td>\n",
+              "      <td>12reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>5</th>\n",
+              "      <td>Aspire E1-572G</td>\n",
+              "      <td>581.99</td>\n",
+              "      <td>15.6\", Core i5-4200U, 8GB, 1TB, Radeon R7 M265...</td>\n",
+              "      <td>2reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>6</th>\n",
+              "      <td>ThinkPad Yoga</td>\n",
+              "      <td>1033.99</td>\n",
+              "      <td>12.5\" Touch, Core i3-4010U, 4GB, 500GB + 16GB ...</td>\n",
+              "      <td>13reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>7</th>\n",
+              "      <td>Pavilion</td>\n",
+              "      <td>609.99</td>\n",
+              "      <td>15.6\", Core i5-4200U, 6GB, 750GB, Windows 8.1</td>\n",
+              "      <td>4reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>8</th>\n",
+              "      <td>Inspiron 15</td>\n",
+              "      <td>745.99</td>\n",
+              "      <td>Moon Silver, 15.6\", Core i7-4510U, 8GB, 1TB, R...</td>\n",
+              "      <td>12reviews</td>\n",
+              "    </tr>\n",
+              "    <tr>\n",
+              "      <th>9</th>\n",
+              "      <td>Dell XPS 13</td>\n",
+              "      <td>1281.99</td>\n",
+              "      <td>13.3\" Touch, Core i5-4210U, 8GB, 128GB SSD, Wi...</td>\n",
+              "      <td>4reviews</td>\n",
+              "    </tr>\n",
+              "  </tbody>\n",
+              "</table>\n",
+              "</div>\n",
+              "    <div class=\"colab-df-buttons\">\n",
+              "\n",
+              "  <div class=\"colab-df-container\">\n",
+              "    <button class=\"colab-df-convert\" onclick=\"convertToInteractive('df-8d7ecc3a-40ea-4760-b09c-9cd9ee50f779')\"\n",
+              "            title=\"Convert this dataframe to an interactive table.\"\n",
+              "            style=\"display:none;\">\n",
+              "\n",
+              "  <svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24px\" viewBox=\"0 -960 960 960\">\n",
+              "    <path d=\"M120-120v-720h720v720H120Zm60-500h600v-160H180v160Zm220 220h160v-160H400v160Zm0 220h160v-160H400v160ZM180-400h160v-160H180v160Zm440 0h160v-160H620v160ZM180-180h160v-160H180v160Zm440 0h160v-160H620v160Z\"/>\n",
+              "  </svg>\n",
+              "    </button>\n",
+              "\n",
+              "  <style>\n",
+              "    .colab-df-container {\n",
+              "      display:flex;\n",
+              "      gap: 12px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert {\n",
+              "      background-color: #E8F0FE;\n",
+              "      border: none;\n",
+              "      border-radius: 50%;\n",
+              "      cursor: pointer;\n",
+              "      display: none;\n",
+              "      fill: #1967D2;\n",
+              "      height: 32px;\n",
+              "      padding: 0 0 0 0;\n",
+              "      width: 32px;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-convert:hover {\n",
+              "      background-color: #E2EBFA;\n",
+              "      box-shadow: 0px 1px 2px rgba(60, 64, 67, 0.3), 0px 1px 3px 1px rgba(60, 64, 67, 0.15);\n",
+              "      fill: #174EA6;\n",
+              "    }\n",
+              "\n",
+              "    .colab-df-buttons div {\n",
+              "      margin-bottom: 4px;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert {\n",
+              "      background-color: #3B4455;\n",
+              "      fill: #D2E3FC;\n",
+              "    }\n",
+              "\n",
+              "    [theme=dark] .colab-df-convert:hover {\n",
+              "      background-color: #434B5C;\n",
+              "      box-shadow: 0px 1px 3px 1px rgba(0, 0, 0, 0.15);\n",
+              "      filter: drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.3));\n",
+              "      fill: #FFFFFF;\n",
+              "    }\n",
+              "  </style>\n",
+              "\n",
+              "    <script>\n",
+              "      const buttonEl =\n",
+              "        document.querySelector('#df-8d7ecc3a-40ea-4760-b09c-9cd9ee50f779 button.colab-df-convert');\n",
+              "      buttonEl.style.display =\n",
+              "        google.colab.kernel.accessAllowed ? 'block' : 'none';\n",
+              "\n",
+              "      async function convertToInteractive(key) {\n",
+              "        const element = document.querySelector('#df-8d7ecc3a-40ea-4760-b09c-9cd9ee50f779');\n",
+              "        const dataTable =\n",
+              "          await google.colab.kernel.invokeFunction('convertToInteractive',\n",
+              "                                                    [key], {});\n",
+              "        if (!dataTable) return;\n",
+              "\n",
+              "        const docLinkHtml = 'Like what you see? Visit the ' +\n",
+              "          '<a target=\"_blank\" href=https://colab.research.google.com/notebooks/data_table.ipynb>data table notebook</a>'\n",
+              "          + ' to learn more about interactive tables.';\n",
+              "        element.innerHTML = '';\n",
+              "        dataTable['output_type'] = 'display_data';\n",
+              "        await google.colab.output.renderOutput(dataTable, element);\n",
+              "        const docLink = document.createElement('div');\n",
+              "        docLink.innerHTML = docLinkHtml;\n",
+              "        element.appendChild(docLink);\n",
+              "      }\n",
+              "    </script>\n",
+              "  </div>\n",
+              "\n",
+              "\n",
+              "    </div>\n",
+              "  </div>\n"
+            ],
+            "application/vnd.google.colaboratory.intrinsic+json": {
+              "type": "dataframe",
+              "summary": "{\n  \"name\": \"display(df_clean\",\n  \"rows\": 10,\n  \"fields\": [\n    {\n      \"column\": \"name\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 10,\n        \"samples\": [\n          \"Inspiron 15\",\n          \"Aspire E1-510\",\n          \"Aspire E1-572G\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"price\",\n      \"properties\": {\n        \"dtype\": \"number\",\n        \"std\": 360.30463962226924,\n        \"min\": 306.99,\n        \"max\": 1311.99,\n        \"num_unique_values\": 10,\n        \"samples\": [\n          745.99,\n          306.99,\n          581.99\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"description\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 10,\n        \"samples\": [\n          \"Moon Silver, 15.6\\\", Core i7-4510U, 8GB, 1TB, Radeon HD R7 M265 2GB,\",\n          \"15.6\\\", Pentium N3520 2.16GHz, 4GB, 500GB, Linux\",\n          \"15.6\\\", Core i5-4200U, 8GB, 1TB, Radeon R7 M265, Windows 8.1\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    },\n    {\n      \"column\": \"rating\",\n      \"properties\": {\n        \"dtype\": \"string\",\n        \"num_unique_values\": 5,\n        \"samples\": [\n          \"8reviews\",\n          \"4reviews\",\n          \"12reviews\"\n        ],\n        \"semantic_type\": \"\",\n        \"description\": \"\"\n      }\n    }\n  ]\n}"
+            }
+          },
+          "metadata": {}
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "df_clean.to_csv(\n",
+        "    \"products.csv\",\n",
+        "    index=False,\n",
+        "    encoding=\"utf-8-sig\"\n",
+        ")\n",
+        "\n",
+        "df_clean.to_json(\n",
+        "    \"products.json\",\n",
+        "    orient=\"records\",\n",
+        "    force_ascii=False,\n",
+        "    indent=4\n",
+        ")\n",
+        "\n",
+        "print(\"All pages data saved successfully!\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "OuDbrPEXmdz9",
+        "outputId": "b2050c6d-223c-4354-bb4b-6059c1b6e6dc"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "All pages data saved successfully!\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "\n",
+        "import requests\n",
+        "from bs4 import BeautifulSoup\n",
+        "\n",
+        "def get_page(url):\n",
+        "\n",
+        "    try:\n",
+        "        response = requests.get(\n",
+        "            url,\n",
+        "            headers=headers,\n",
+        "            timeout=20\n",
+        "        )\n",
+        "\n",
+        "        response.raise_for_status()\n",
+        "\n",
+        "        return BeautifulSoup(\n",
+        "            response.text,\n",
+        "            \"html.parser\"\n",
+        "        )\n",
+        "\n",
+        "    except requests.exceptions.Timeout:\n",
+        "        print(\"Error: Website response timed out.\")\n",
+        "        return None\n",
+        "\n",
+        "    except requests.exceptions.RequestException as error:\n",
+        "        print(\"Error:\", error)\n",
+        "        return None"
+      ],
+      "metadata": {
+        "id": "QegKGmn1mk-G"
+      },
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "readme_content = \"\"\"\n",
+        "# E-commerce Product Scraper\n",
+        "\n",
+        "## Project Overview\n",
+        "A Python web scraping project that collects\n",
+        "product information from a public test website.\n",
+        "\n",
+        "## Technologies Used\n",
+        "- Python\n",
+        "- Requests\n",
+        "- BeautifulSoup\n",
+        "- Pandas\n",
+        "\n",
+        "## Features\n",
+        "- Extract product names and prices\n",
+        "- Extract descriptions and ratings\n",
+        "- Scrape multiple pages\n",
+        "- Clean and validate data\n",
+        "- Export data to CSV and JSON\n",
+        "\n",
+        "## Output Files\n",
+        "- products.csv\n",
+        "- products.json\n",
+        "\n",
+        "## How to Run\n",
+        "1. Install the required libraries.\n",
+        "2. Run the scraper notebook.\n",
+        "3. The output files will be generated.\n",
+        "\n",
+        "## Author\n",
+        "Your Name\n",
+        "\"\"\"\n",
+        "\n",
+        "with open(\"README.md\", \"w\", encoding=\"utf-8\") as file:\n",
+        "    file.write(readme_content)\n",
+        "\n",
+        "print(\"README created successfully!\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "m2Mi5GfZmpRA",
+        "outputId": "8e142747-45cc-4966-913f-2ea3f6d23052"
+      },
+      "execution_count": null,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "README created successfully!\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
